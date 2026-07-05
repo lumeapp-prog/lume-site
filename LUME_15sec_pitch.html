@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUME in 15 seconds</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Marcellus&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#26251F;--ivory:#F8F4EC;--terra:#B96A4B;--gold:#D9B08C;--olive:#6B7052}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% -20%, #33302a, var(--ink) 60%);color:var(--ivory);font-family:'Karla',sans-serif}
+.stage{position:relative;width:100%;height:100%}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;z-index:5;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+.orb1{width:480px;height:480px;left:-140px;bottom:-200px;background:radial-gradient(circle, rgba(185,106,75,.32), transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+.orb2{width:380px;height:380px;right:-120px;top:-140px;background:radial-gradient(circle, rgba(107,112,82,.28), transparent 70%);animation:drift 28s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-40px)}}
+
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;z-index:2}
+.big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(34px,6.4vw,70px);line-height:1.1}
+.big em{font-style:italic;color:var(--terra)}
+.line{overflow:hidden}
+.line span{display:block;transform:translateY(115%)}
+
+@keyframes s1{0%,3%{opacity:0}6%{opacity:1}15%{opacity:1}19%{opacity:0;transform:scale(1.03)}100%{opacity:0}}
+@keyframes s2{0%,19%{opacity:0}22%{opacity:1}39%{opacity:1}43%{opacity:0}100%{opacity:0}}
+@keyframes s3{0%,42%{opacity:0}46%{opacity:1}68%{opacity:1}72%{opacity:0;transform:scale(1.02)}100%{opacity:0}}
+@keyframes s4{0%,72%{opacity:0}78%{opacity:1}100%{opacity:1}}
+.play .sc1{animation:s1 15s ease forwards}
+.play .sc2{animation:s2 15s ease forwards}
+.play .sc3{animation:s3 15s ease forwards}
+.play .sc4{animation:s4 15s ease forwards}
+@keyframes liftIn{to{transform:none}}
+.play .sc1 .l1 span{animation:liftIn .9s cubic-bezier(.2,.7,.2,1) .6s forwards}
+.play .sc1 .l2 span{animation:liftIn .9s cubic-bezier(.2,.7,.2,1) 1.2s forwards}
+
+.field{position:relative;width:min(720px,92vw);height:340px;margin-top:26px}
+.chip{position:absolute;left:50%;top:50%;background:var(--ivory);color:var(--ink);border-radius:12px;padding:10px 15px;font-size:13.5px;font-weight:600;white-space:nowrap;opacity:0;
+transform:translate(calc(-50% + var(--x)*2.2), calc(-50% + var(--y)*2.2)) rotate(var(--r)) scale(.7)}
+.chip small{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#8A867B;font-weight:700}
+@keyframes flyIn{to{opacity:1;transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(0deg) scale(1)}}
+@keyframes converge{to{opacity:0;transform:translate(-50%,-50%) scale(.15)}}
+.play .chip{animation:flyIn .8s cubic-bezier(.2,.8,.25,1) var(--d) forwards, converge .7s cubic-bezier(.6,0,.8,.4) var(--c) forwards}
+.pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);opacity:0;background:var(--olive);color:var(--ivory);font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4.2vw,36px);padding:16px 44px;border-radius:999px;box-shadow:0 20px 70px rgba(107,112,82,.5)}
+@keyframes pillIn{60%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.play .pill{animation:pillIn .8s cubic-bezier(.2,.7,.3,1.1) 5.1s forwards}
+
+.mini{background:var(--ivory);color:var(--ink);border-radius:18px;padding:22px 28px;text-align:left;width:min(480px,92vw);box-shadow:0 30px 90px rgba(0,0,0,.5);transform:translateY(24px)}
+@keyframes cardUp{to{transform:none}}
+.play .mini{animation:cardUp 1s cubic-bezier(.2,.7,.2,1) 7s forwards}
+.mini .from{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--olive);font-weight:700}
+.mini h3{font-family:'Cormorant Garamond',serif;font-size:26px;margin:6px 0 8px}
+.mini p{font-size:14px;padding:7px 0;border-top:1px solid #EFE9DD;opacity:0;display:flex;gap:10px;align-items:baseline}
+.mini p i{width:6px;height:6px;border-radius:50%;background:var(--terra);flex:none;position:relative;top:-2px}
+@keyframes rowin{to{opacity:1}}
+.play .mini p:nth-of-type(1){animation:rowin .6s ease 7.6s forwards}
+.play .mini p:nth-of-type(2){animation:rowin .6s ease 8.3s forwards}
+.play .mini p:nth-of-type(3){animation:rowin .6s ease 9s forwards}
+.play .mini p:nth-of-type(4){animation:rowin .6s ease 9.7s forwards}
+.sc3 .cap{margin-top:20px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(15px,2.2vw,19px);color:#C9C4B4;opacity:0}
+.play .sc3 .cap{animation:rowin .8s ease 10.1s forwards}
+
+.k4{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:22px}
+.wm{font-family:'Marcellus',serif;font-size:clamp(58px,13vw,124px);letter-spacing:.3em;padding-left:.3em;line-height:1.1}
+.uw{display:inline-block;background:radial-gradient(circle at 47% 72%, rgba(230,190,150,.95), rgba(185,106,75,.4) 32%, rgba(185,106,75,0) 62%)}
+.hairline{height:1.5px;width:min(340px,60%);margin:20px auto 0;background:linear-gradient(to right, transparent, rgba(230,190,150,.95), transparent);transform:scaleX(0)}
+@keyframes spreadIn{to{transform:scaleX(1)}}
+.play .hairline{animation:spreadIn 1.2s ease 12.6s forwards}
+.tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(16px,2.5vw,23px);color:#C9C4B4;margin-top:12px;opacity:0}
+.play .tag{animation:rowin 1s ease 13.2s forwards}
+
+.prog{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(to right, var(--terra), var(--gold));width:0;z-index:6}
+@keyframes sweep{to{width:100%}}
+.play .prog{animation:sweep 15s linear forwards}
+
+.replay{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:7;background:none;border:1px solid rgba(248,244,236,.3);color:var(--ivory);font-family:'Karla',sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;padding:10px 24px;border-radius:999px;cursor:pointer;opacity:0;transition:opacity .6s}
+.replay.show{opacity:1}
+.replay:hover{background:rgba(248,244,236,.1)}
+@media (max-width:560px){.field{transform:scale(.6);margin-top:0;height:300px}}
+@media (prefers-reduced-motion: reduce){
+  .scene{animation:none !important;opacity:0}
+  .sc4{opacity:1 !important}
+  .wm,.hairline,.tag{animation:none !important;opacity:1;transform:none}
+  .hairline{transform:scaleX(1)}
+  .orb{animation:none}
+  .prog,.replay{display:none}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+
+  <div class="scene sc1">
+    <div class="big line l1"><span>Your life happens</span></div>
+    <div class="big line l2"><span>in <em>projects.</em></span></div>
+  </div>
+
+  <div class="scene sc2">
+    <div class="big">The pieces end up <em>everywhere.</em></div>
+    <div class="field">
+      <div class="chip" style="--x:-250px;--y:-110px;--r:-6deg;--d:2.9s;--c:4.6s"><small>Email</small>Specialist referral</div>
+      <div class="chip" style="--x:240px;--y:-125px;--r:5deg;--d:3.1s;--c:4.7s"><small>Calendar</small>Cardiologist, Tue 9:40</div>
+      <div class="chip" style="--x:-265px;--y:35px;--r:4deg;--d:3.3s;--c:4.8s"><small>Screenshot</small>Mum&rsquo;s medication list</div>
+      <div class="chip" style="--x:255px;--y:40px;--r:-5deg;--d:3.5s;--c:4.9s"><small>ChatGPT</small>What the diagnosis means</div>
+      <div class="chip" style="--x:-140px;--y:135px;--r:-4deg;--d:3.7s;--c:5s"><small>Voice note</small>Ask about the dizzy spells</div>
+      <div class="chip" style="--x:165px;--y:140px;--r:6deg;--d:3.9s;--c:5.1s"><small>Safari</small>Home help services</div>
+      <div class="pill">Mum</div>
+    </div>
+  </div>
+
+  <div class="scene sc3">
+    <div class="mini">
+      <span class="from">LUME briefing &middot; the night before</span>
+      <h3>Mum</h3>
+      <p><i></i>Cardiologist tomorrow, 9:40. Referral saved, ready to show.</p>
+      <p><i></i>Your three questions, from Tuesday&rsquo;s voice note.</p>
+      <p><i></i>Her medication list, one tap away.</p>
+      <p><i></i>Script pickup after. Chemist closes at 5.</p>
+    </div>
+    <p class="cap">So tomorrow, you can just be there.</p>
+  </div>
+
+  <div class="scene sc4">
+    <p class="k4">The app that remembers for you</p>
+    <div class="wm">L<span class="uw">U</span>ME</div>
+    <div class="hairline"></div>
+    <p class="tag">Everything you need, before you need it.</p>
+  </div>
+
+  <div class="prog"></div>
+  <button class="replay" id="replay">Replay</button>
+</div>
+<script>
+const stage=document.getElementById('stage'), btn=document.getElementById('replay');
+function go(){stage.classList.remove('play');btn.classList.remove('show');void stage.offsetWidth;stage.classList.add('play');setTimeout(()=>btn.classList.add('show'),15000);}
+btn.addEventListener('click',go);
+window.addEventListener('load',go);
+</script>
+</body>
+</html>

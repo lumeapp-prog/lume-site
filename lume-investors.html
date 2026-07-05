@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUME for investors. The story behind LUME.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2326251F'/%3E%3Ctext x='26' y='46' font-family='Georgia,serif' font-size='40' fill='%23F8F4EC' text-anchor='middle'%3EL%3C/text%3E%3Ccircle cx='46' cy='43' r='5' fill='%23B96A4B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Karla:wght@300;400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F8F4EC;--stone:#EDE6D9;--olive:#6B7052;--moss:#474C39;--ink:#26251F;--terra:#B96A4B;--gold:#D9B08C;--grey:#8A867B;--white:#fff;
+--disp:'Cormorant Garamond',Georgia,serif;--body:'Karla',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--ivory);color:var(--ink);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:4px}
+.wrap{max-width:940px;margin:0 auto;padding:0 26px}
+h1,h2,h3{font-family:var(--disp);font-weight:500;line-height:1.08}
+section{padding:88px 0}
+.lede{font-size:19px;color:#4b4a41;font-weight:300}
+.lt{display:flex;align-items:center;gap:16px;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--olive);font-weight:700;margin-bottom:14px}
+.lt em{font-style:normal;color:var(--terra)}
+.lt::after{content:"";flex:1;height:1px;background:linear-gradient(to right, rgba(185,106,75,.5), transparent)}
+.uwrap{display:inline-block;background:radial-gradient(circle at 47% 72%, rgba(230,190,150,.95), rgba(185,106,75,.4) 32%, rgba(185,106,75,0) 62%)}
+nav{position:sticky;top:0;z-index:50;background:rgba(248,244,236,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(38,37,31,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;max-width:1100px}
+.word{font-family:'Marcellus',var(--disp);font-weight:400;letter-spacing:.3em;font-size:20px}
+.back{font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid rgba(38,37,31,.25);padding:9px 20px;border-radius:999px}
+.back:hover{background:var(--stone)}
+
+.hero{background:var(--ink);color:var(--ivory);padding:110px 0 96px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -20% -55% -20%;height:65%;background:radial-gradient(ellipse at 50% 100%, rgba(185,106,75,.2), transparent 65%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2}
+.hero .k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.hero h1{font-size:clamp(40px,6vw,68px);color:var(--ivory);margin-top:20px;max-width:16ch}
+.hero .lede{color:#C9C4B4;margin-top:24px;max-width:58ch}
+
+.illo{display:block;margin:36px 0 8px}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+h2{font-size:clamp(30px,4vw,44px)}
+.sec p{margin-top:16px;color:#3f3e36}
+.sec .em{font-family:var(--disp);font-style:italic;font-size:21px;color:var(--terra);margin-top:22px}
+.alt{background:var(--stone)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.stat{background:var(--white);border:1px solid rgba(38,37,31,.08);border-radius:14px;padding:22px 20px}
+.stat b{font-family:var(--disp);font-size:38px;color:var(--terra);display:block;line-height:1}
+.stat p{font-size:13px;color:#55544a;margin-top:8px}
+.stat span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);margin-top:10px;font-weight:700}
+
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.tier{background:var(--white);border:1px solid rgba(38,37,31,.08);border-radius:16px;padding:26px 22px}
+.tier.hl{border:2px solid var(--olive)}
+.tier h3{font-size:22px}
+.tier .price{font-family:var(--disp);font-size:34px;margin:8px 0 2px}
+.tier .price small{font-family:var(--body);font-size:12px;color:var(--grey)}
+.tier .who{font-size:12px;color:var(--grey);margin-bottom:12px}
+.tier ul{list-style:none;font-size:13px;color:#55544a}
+.tier li{padding:4px 0 4px 16px;position:relative}
+.tier li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--terra)}
+.pnote{font-size:12.5px;color:var(--grey);margin-top:18px}
+
+.thesis{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin-top:32px}
+.thesis p{font-size:15px;color:#3f3e36;padding-left:26px;position:relative}
+.thesis p::before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:50%;background:var(--olive);opacity:.9}
+.thesis p::after{content:"";position:absolute;left:4px;top:9.5px;width:6px;height:4px;border-left:2px solid var(--ivory);border-bottom:2px solid var(--ivory);transform:rotate(-45deg)}
+.thesis b{color:var(--ink)}
+
+.ask{background:var(--ink);color:var(--ivory);text-align:center;position:relative;overflow:hidden}
+.ask::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;background:radial-gradient(ellipse at 50% 100%, rgba(185,106,75,.2), transparent 65%)}
+.ask .wrap{position:relative;z-index:2}
+.ask h2{color:var(--ivory);font-size:clamp(32px,4.6vw,52px);max-width:20ch;margin:16px auto 0}
+.ask p{color:#C9C4B4;margin:22px auto 0;max-width:56ch;font-weight:300;font-size:18px}
+.ask a{display:inline-block;margin-top:32px;background:transparent;border:1px solid rgba(248,244,236,.5);color:var(--ivory);text-decoration:none;font-weight:600;font-size:15px;padding:14px 34px;border-radius:999px}
+.ask a:hover{background:rgba(248,244,236,.08)}
+
+footer{background:var(--ink);color:#8A867B;text-align:center;padding:60px 0 54px;border-top:1px solid rgba(248,244,236,.08)}
+footer .fw{font-family:'Marcellus',var(--disp);font-weight:400;font-size:clamp(40px,8vw,72px);letter-spacing:.28em;padding-left:.28em;color:var(--ivory)}
+footer .ft{font-family:var(--disp);font-style:italic;font-size:17px;color:#C9C4B4;margin-top:4px}
+footer .fm{font-size:12px;margin-top:22px}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity 1s ease,transform 1s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+@media(max-width:900px){.grid2{grid-template-columns:1fr;gap:34px}.stats{grid-template-columns:1fr}.tiers{grid-template-columns:1fr 1fr}.thesis{grid-template-columns:1fr}}
+@media(max-width:560px){.tiers{grid-template-columns:1fr}section{padding:68px 0}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="word" href="index.html" style="text-decoration:none">L<span class="uwrap">U</span>ME</a>
+    <a class="back" href="index.html">Back to the pitch</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="k">For investors</p>
+    <h1>The story behind LUME.</h1>
+    <p class="lede">LUME helps people bring scattered information together, so what matters is easier to see, use and act on. To customers, it&rsquo;s simply the app that remembers for you. To this page, it&rsquo;s a new category: the personal memory platform.</p>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap grid2">
+    <div class="rv">
+      <p class="lt"><em>01</em> Why LUME</p>
+      <h2>Named for light, on purpose.</h2>
+      <p>The product is not about storing more information. It is about illuminating the life around it. In watchmaking, lume is the glow that lets you read the time in the dark: the small light that tells you what you need to know, exactly when you cannot see clearly.</p>
+      <p class="em">Clarity, connection, and the feeling of things coming back into view.</p>
+    </div>
+    <svg class="illo rv" viewBox="0 0 300 220" width="100%" aria-hidden="true">
+      <circle cx="150" cy="112" r="58" fill="none" stroke="#26251F" stroke-width="3" opacity=".85"/>
+      <circle cx="150" cy="112" r="86" fill="none" stroke="#26251F" stroke-width="1.4" opacity=".3"/>
+      <circle cx="150" cy="118" r="26" fill="#B96A4B" opacity=".16"/>
+      <circle cx="150" cy="118" r="13" fill="#B96A4B"/>
+    </svg>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap grid2">
+    <svg class="illo rv" viewBox="0 0 300 220" width="100%" aria-hidden="true">
+      <line x1="30" y1="150" x2="270" y2="150" stroke="#26251F" stroke-width="3" stroke-linecap="round"/>
+      <path d="M108 150 A42 42 0 0 1 192 150" fill="#B96A4B"/>
+      <path d="M78 150 A72 72 0 0 1 222 150" fill="none" stroke="#B96A4B" stroke-width="1.6" opacity=".45"/>
+      <path d="M56 150 A94 94 0 0 1 244 150" fill="none" stroke="#B96A4B" stroke-width="1.2" opacity=".22"/>
+    </svg>
+    <div class="rv">
+      <p class="lt"><em>02</em> Vision</p>
+      <h2>AI that understands what you&rsquo;re trying to achieve.</h2>
+      <p>We believe AI should do more than answer questions. LUME is the layer that quietly connects a person&rsquo;s digital life, understands the projects inside it, and brings back exactly what&rsquo;s needed, before it&rsquo;s needed.</p>
+      <p class="em">Everything you need, before you need it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap grid2">
+    <div class="rv">
+      <p class="lt"><em>03</em> Why now</p>
+      <h2>Three lines just crossed.</h2>
+      <p>AI can finally understand meaning and intent, not just keywords: reading intent from a screenshot is a capability that simply did not exist two years ago. The share sheet and modern APIs make connecting the tools people already use practical at last. And information overload keeps compounding, with the average worker toggling between apps 1,200 times a day.</p>
+      <p>Apple and Google are now training the whole market to expect an AI that knows them, inside their own walls. The independent, cross platform, whole of life version is the opening they leave behind.</p>
+    </div>
+    <svg class="illo rv" viewBox="0 0 300 220" width="100%" aria-hidden="true">
+      <path d="M30 180 C110 170, 180 120, 270 40" fill="none" stroke="#26251F" stroke-width="3" stroke-linecap="round"/>
+      <path d="M30 150 C110 145, 190 110, 270 70" fill="none" stroke="#6B7052" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+      <path d="M30 120 C120 118, 200 105, 270 92" fill="none" stroke="#B96A4B" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+      <circle cx="252" cy="62" r="10" fill="#B96A4B"/>
+    </svg>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>04</em> Market opportunity</p>
+      <h2>Everyone managing too many fragments across too many apps.</h2>
+      <p style="max-width:70ch">LUME sits at the intersection of productivity, personal knowledge and AI assisted organisation, but the real wedge is sharper than any of those categories: people who want their scattered pieces assembled for them, not manually maintained. That starts with the people who feel the memory tax hardest and expands to everyone running more than one thing at once.</p>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><b>47%</b><p>of our waking hours are spent thinking about something other than what we&rsquo;re doing</p><span>Killingsworth &amp; Gilbert, Harvard, in Science</span></div>
+      <div class="stat rv"><b>5 wks</b><p>of work a year lost just reorienting between apps, four hours every week</p><span>Harvard Business Review, 2022</span></div>
+      <div class="stat rv"><b>800k+</b><p>Australians live with ADHD, the beachhead who feel this hardest and evangelise what works</p><span>Deloitte Access Economics</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>05</em> Business model</p>
+      <h2>Recurring revenue. Built to grow.</h2>
+      <p>LUME launches with a freemium subscription model designed to maximise retention and recurring revenue. As the platform grows, additional monetisation opportunities, including premium services, partnerships and other revenue streams, can be introduced without compromising the core user experience.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier rv"><h3>Free</h3><div class="price">$0</div><p class="who">The habit former</p><ul><li>Up to 2 projects</li><li>Share sheet and email capture</li><li>The daily Today screen</li></ul></div>
+      <div class="tier hl rv"><h3>Pro</h3><div class="price">$16 <small>/ month</small></div><p class="who">For individuals</p><ul><li>Unlimited projects</li><li>All capture channels</li><li>Proactive briefings</li><li>Priority support</li></ul></div>
+      <div class="tier rv"><h3>Family</h3><div class="price">$32 <small>/ month</small></div><p class="who">Up to 6 people</p><ul><li>Everything in Pro</li><li>Shared projects</li><li>Family dashboard</li></ul></div>
+      <div class="tier rv"><h3>Teams</h3><div class="price">$24 <small>/ user / month</small></div><p class="who">For teams, later</p><ul><li>Everything in Pro</li><li>Team projects</li><li>Admin controls</li></ul></div>
+    </div>
+    <p class="pnote rv">Indicative pricing starts at A$16/month. As the platform grows, additional subscription tiers for families, teams and organisations increase customer lifetime value.</p>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>06</em> The thesis</p>
+      <h2>Why this could become a large business.</h2>
+      <p style="max-width:70ch">Stated as the thesis it is, with the test that proves each part, because a claim without a test is just hope.</p>
+    </div>
+    <div class="thesis rv">
+      <p><b>Daily habit by design.</b> The Today screen gives a reason to open it every morning; the trial measures whether people still are in week three.</p>
+      <p><b>Compounding value.</b> Every capture and every correction makes LUME more personally useful, so switching away means leaving your own memory behind.</p>
+      <p><b>A market being trained by giants.</b> Apple and Google teach people to expect an AI that knows them; LUME sells the version they structurally cannot: proactive, cross platform, whole of life.</p>
+      <p><b>Acquisition through projects.</b> Nobody searches for any of this by its category name, but millions search for moving house checklists and wedding planners. Templates are the door in.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ask">
+  <div class="wrap rv">
+    <p class="lt" style="justify-content:center;max-width:200px;margin:0 auto 4px;color:#D9B08C"><em>07</em> The ask</p>
+    <h2>Milestones first. Then money.</h2>
+    <p>A self funded two week trial runs first, with kill criteria written in advance. On its results, LUME raises a modest pre-seed to build version one, prove repeat usage, and convert early users into a sustainable subscription business. Every dollar follows a proven number.</p>
+    <a href="mailto:hello.lumeapp@outlook.com?subject=LUME%20Investor%20Conversation">Start the conversation</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fw">L<span class="uwrap" style="background:radial-gradient(circle at 47% 72%, rgba(230,190,150,.95), rgba(185,106,75,.4) 32%, rgba(185,106,75,0) 62%)">U</span>ME</div>
+    <p class="ft">Bringing what matters to light.</p>
+    <p class="fm">Confidential. July 2026. Working name, pending the boring legal checks.</p>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

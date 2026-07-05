@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUME. Everyone has AI. None of it remembers you.</title>
+<meta name="description" content="LUME is the app that remembers for you. It connects everything you save, understands why it matters, and brings it back before you need it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2326251F'/%3E%3Ctext x='26' y='46' font-family='Georgia,serif' font-size='40' fill='%23F8F4EC' text-anchor='middle'%3EL%3C/text%3E%3Ccircle cx='46' cy='43' r='5' fill='%23B96A4B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Karla:wght@300;400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F8F4EC; --stone:#EDE6D9; --stone-deep:#E2D9C8;
+  --olive:#6B7052; --moss:#474C39; --ink:#26251F; --terra:#B96A4B;
+  --grey:#8A867B; --white:#FFFFFF;
+  --disp:'Cormorant Garamond',Georgia,serif; --body:'Karla',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--ivory);color:var(--ink);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.briefing{overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 26px}
+.eyebrow{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--olive);font-weight:600}
+.lt{display:flex;align-items:center;gap:16px;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--olive);font-weight:700}
+.lt em{font-style:normal;color:var(--terra)}
+.lt::after{content:"";flex:1;height:1px;background:linear-gradient(to right, rgba(185,106,75,.5), transparent)}
+.briefing .lt,.trust .lt{max-width:280px;margin-left:auto;margin-right:auto}
+.ondark .lt{color:#D9B08C}
+.ondark .lt em{color:var(--terra)}
+.ondark .lt::after{background:linear-gradient(to right, rgba(217,176,140,.45), transparent)}
+h1,h2,h3{font-family:var(--disp);font-weight:500;line-height:1.06}
+section{padding:100px 0;scroll-margin-top:118px}
+.lede{font-size:19px;color:#4b4a41;max-width:58ch;font-weight:300}
+.word{font-family:'Marcellus',var(--disp);font-weight:400;letter-spacing:.3em;font-size:20px;padding-left:.05em}
+.uwrap{display:inline-block;background:radial-gradient(circle at 47% 72%, rgba(230,190,150,.95), rgba(185,106,75,.4) 32%, rgba(185,106,75,0) 62%)}
+.uglow{display:none}
+.brand .uwrap{background:radial-gradient(circle at 47% 74%, rgba(214,140,90,1), rgba(185,106,75,.55) 38%, rgba(185,106,75,0) 68%)}
+.spread{height:1.5px;width:min(360px,64%);margin:20px auto 0;background:linear-gradient(to right, transparent, rgba(230,190,150,.95), transparent)}
+
+/* ---------- NAV + TABS ---------- */
+nav{position:sticky;top:0;z-index:60;background:rgba(248,244,236,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(38,37,31,.08)}
+.navtop{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.06em;padding:7px 16px;border-radius:999px;color:#55544a;border:1px solid transparent;transition:all .4s ease}
+.tabs a:hover{background:var(--stone)}
+.tabs a.active{background:var(--ink);color:var(--ivory)}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100svh;display:flex;align-items:center;padding:80px 0 90px;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% -20%, #322e28, var(--ink) 55%);color:var(--ivory)}
+.hero .wrap{position:relative;z-index:3;width:100%}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:1;will-change:transform}
+.orb1{width:520px;height:520px;left:-160px;bottom:-220px;background:radial-gradient(circle, rgba(185,106,75,.34), transparent 70%);animation:driftA 26s ease-in-out infinite alternate}
+.orb2{width:420px;height:420px;right:-140px;top:-160px;background:radial-gradient(circle, rgba(107,112,82,.3), transparent 70%);animation:driftB 32s ease-in-out infinite alternate}
+@keyframes driftA{from{transform:translate(0,0)}to{transform:translate(70px,-50px)}}
+@keyframes driftB{from{transform:translate(0,0)}to{transform:translate(-60px,60px)}}
+.grainy{position:relative}
+.grainy::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")}
+.grainy>.wrap{position:relative;z-index:3}
+.hero .cat{display:inline-block;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#D9B08C;font-weight:700;border:1px solid rgba(217,176,140,.4);padding:9px 20px;border-radius:999px;opacity:0;transform:translateY(10px)}
+.hline{overflow:hidden}
+.hline span{display:block;font-family:var(--disp);font-size:clamp(48px,7.6vw,92px);line-height:1.04;transform:translateY(110%);color:var(--ivory)}
+.hline.two span{font-style:italic;color:var(--terra);font-size:clamp(54px,8.6vw,104px)}
+.hero .sub{margin:30px auto 0;max-width:62ch;font-size:19px;font-weight:300;color:#C9C4B4;opacity:0;transform:translateY(14px)}
+.claims{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.claims span{font-size:13.5px;font-weight:600;letter-spacing:.04em;background:rgba(248,244,236,.06);border:1px solid rgba(248,244,236,.22);padding:10px 20px;border-radius:999px;opacity:0;transform:translateY(12px) scale(.96);color:var(--ivory)}
+.claims .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--terra);margin-right:8px;position:relative;top:-1px}
+/* lower-third marquee: the comparison line */
+.lowerthird{margin:40px auto 0;max-width:760px;border-top:1px solid rgba(217,176,140,.35);border-bottom:1px solid rgba(217,176,140,.35);overflow:hidden;opacity:0}
+.lt-track{display:flex;width:max-content;animation:marq 46s linear infinite;padding:13px 0}
+.lowerthird:hover .lt-track{animation-play-state:paused}
+.lt-track span{flex:none;font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:#D9B08C;padding:0 22px;white-space:nowrap}
+.lt-track span.hit{color:var(--ivory)}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.btn.ivory{background:transparent;color:var(--ivory);border:1px solid rgba(248,244,236,.5)}
+.btn.ivory:hover{background:rgba(248,244,236,.08)}
+.btn.ghost{border:none;color:#C9C4B4;text-decoration:underline;text-underline-offset:5px;padding:14px 10px}
+.btn.ghost:hover{color:var(--ivory)}
+.scrollcue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#8A867B;opacity:0}
+.play .scrollcue{animation:rise 1.4s ease 6.4s forwards}
+.hero .ctas{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0}
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;letter-spacing:.03em;padding:14px 32px;border-radius:999px;transition:all .4s ease}
+.btn.dark{background:var(--ink);color:var(--ivory)}
+.btn.dark:hover{background:var(--moss);transform:translateY(-2px)}
+.btn.line{border:1px solid rgba(38,37,31,.25)}
+.btn.line:hover{background:var(--stone)}
+.play .hero .cat{animation:rise 1.4s ease .4s forwards}
+.play .hline.one span{animation:lift 1.3s cubic-bezier(.2,.7,.2,1) 1.2s forwards}
+.play .hline.two span{animation:lift 1.5s cubic-bezier(.16,.7,.2,1) 2.3s forwards}
+.play .hero .sub{animation:rise 1.4s ease 3.7s forwards}
+.play .claims span:nth-child(1){animation:rise 1s ease 4.4s forwards}
+.play .claims span:nth-child(2){animation:rise 1s ease 4.65s forwards}
+.play .claims span:nth-child(3){animation:rise 1s ease 4.9s forwards}
+.play .lowerthird{animation:rise 1.4s ease 5.5s forwards}
+.play .hero .ctas{animation:rise 1.4s ease 6s forwards}
+@keyframes lift{to{transform:none}}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ---------- PROBLEM ---------- */
+.problem{background:var(--stone)}
+.grid2{display:grid;grid-template-columns:1.02fr .98fr;gap:64px;align-items:center}
+.problem h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px}
+.problem .tax{margin-top:26px;font-family:var(--disp);font-size:23px;font-style:italic;color:var(--terra)}
+.index{border-top:1px solid rgba(38,37,31,.18)}
+.index .row{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:baseline;padding:12px 2px;border-bottom:1px solid rgba(38,37,31,.12)}
+.index .n{font-size:11px;letter-spacing:.18em;color:var(--terra);font-weight:700}
+.index .s{font-family:var(--disp);font-size:20px}
+.index .st{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+.index .row.you .s{font-style:italic;color:var(--moss)}
+.index .row.you .st{color:var(--terra)}
+
+/* ---------- BRIEFING ---------- */
+.briefing{text-align:center}
+.briefing h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px;max-width:24ch;margin-left:auto;margin-right:auto}
+.dawn{position:relative;max-width:620px;margin:56px auto 0}
+.dawn::before{content:"";position:absolute;inset:-90px -140px;background:radial-gradient(ellipse at 50% 42%, rgba(185,106,75,.2), rgba(185,106,75,.07) 45%, transparent 70%);pointer-events:none}
+.card{position:relative;background:var(--white);border-radius:20px;padding:34px 38px 30px;text-align:left;box-shadow:0 24px 70px rgba(38,37,31,.14), 0 2px 8px rgba(38,37,31,.06)}
+.card .from{display:flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--olive);font-weight:600}
+.card h3{font-size:30px;margin:12px 0 6px}
+.card .when{font-size:13.5px;color:var(--grey);margin-bottom:16px}
+.card ul{list-style:none}
+.card li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid #F0EADF;font-size:15.5px;color:#3b3a32}
+.card li .dot{width:7px;height:7px;border-radius:50%;background:var(--terra);flex:none;position:relative;top:-2px}
+.dawn .cap{margin-top:22px;font-size:13px;color:var(--grey);text-align:center;letter-spacing:.06em}
+.rv .card li{opacity:.15;transform:translateY(4px)}
+.rv.in .card li{animation:lit 1.1s ease forwards}
+.rv.in .card li:nth-child(1){animation-delay:.3s}
+.rv.in .card li:nth-child(2){animation-delay:.65s}
+.rv.in .card li:nth-child(3){animation-delay:1s}
+.rv.in .card li:nth-child(4){animation-delay:1.35s}
+.rv.in .card li:nth-child(5){animation-delay:1.7s}
+.rv.in .card li:nth-child(6){animation-delay:2.05s}
+.rv.in .card li:nth-child(7){animation-delay:2.4s}
+@keyframes lit{to{opacity:1;transform:none}}
+
+/* ---------- INSIDE (phones) ---------- */
+.inside{background:var(--moss);color:var(--ivory)}
+.inside h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px;color:var(--ivory);max-width:22ch}
+.inside .lede{color:#CFCBBA}
+.phones{display:flex;gap:56px;justify-content:center;align-items:flex-start;margin-top:60px;flex-wrap:wrap}
+.phoneblock{max-width:330px}
+.phone{width:306px;background:#191813;border-radius:46px;padding:11px;box-shadow:0 40px 90px rgba(0,0,0,.4);animation:breathe 9s ease-in-out infinite}
+.phoneblock:nth-child(2) .phone{animation-delay:2.2s}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.screen{background:#FCFAF5;border-radius:36px;overflow:hidden;color:var(--ink)}
+.statusbar{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:11px;font-weight:700;color:#3b3a32}
+.apphead{padding:8px 20px 12px}
+.apphead .day{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--terra);font-weight:700}
+.apphead h4{font-family:var(--disp);font-size:27px;font-weight:500;margin-top:2px}
+.pgroup{padding:10px 16px 4px}
+.pgroup .plabel{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey);font-weight:700;margin-bottom:6px}
+.pgroup .plabel i{width:8px;height:8px;border-radius:50%;flex:none}
+.pitem{background:#fff;border:1px solid rgba(38,37,31,.07);border-radius:13px;padding:10px 13px;margin-bottom:7px;box-shadow:0 4px 14px rgba(38,37,31,.05)}
+.pitem b{display:block;font-size:12.5px;font-weight:600}
+.pitem span{font-size:11px;color:var(--grey)}
+.screen .foot{padding:10px 20px 18px;font-size:9.5px;color:var(--grey);letter-spacing:.08em;text-align:center}
+/* project screen */
+.projhead{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 8px}
+.projhead h4{font-family:var(--disp);font-size:23px;font-weight:500}
+.projtabs{display:flex;gap:14px;padding:0 20px 10px;font-size:11px;font-weight:700;color:var(--grey)}
+.projtabs .on{color:var(--ink);border-bottom:2px solid var(--terra);padding-bottom:3px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 14px}
+.tile{border-radius:13px;padding:10px 12px;min-height:72px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.tile b{font-size:11.5px;font-weight:600;line-height:1.25}
+.tile span{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.75}
+.t-outfit{background:linear-gradient(150deg,#EAD9CE,#D9BCA9);color:#4b3527}
+.t-tut{background:linear-gradient(150deg,#EDE6D9,#DCD2BE);color:#4a4535}
+.t-tut .play{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:rgba(38,37,31,.75)}
+.t-tut .play::after{content:"";position:absolute;left:8px;top:6px;border-left:8px solid #FCFAF5;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.t-food{background:linear-gradient(150deg,#C98B6E,#B96A4B);color:#FDF6EF}
+.t-dj{background:linear-gradient(150deg,#3A3D2E,#23251B);color:#EDE6D9}
+.t-hotel{background:linear-gradient(150deg,#8D937A,#6B7052);color:#F4F1E7}
+.t-note{background:#F4E9BF;color:#5a5122}
+.uplist{padding:8px 16px 6px}
+.uplist .ulabel{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey);font-weight:700;margin-bottom:5px}
+.uprow{display:flex;justify-content:space-between;font-size:11px;padding:5px 2px;border-top:1px solid #EFE9DD}
+.uprow b{font-weight:600}
+.uprow span{color:var(--grey)}
+.phonecap{margin-top:20px;font-size:13.5px;color:#CFCBBA;text-align:center}
+.phonecap b{color:var(--ivory);font-weight:600}
+
+/* ---------- HOW ---------- */
+.how h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px;max-width:22ch}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:54px}
+.step{background:var(--white);border-radius:16px;padding:30px 26px;border:1px solid rgba(38,37,31,.06);transition:transform .5s ease, box-shadow .5s ease}
+.step:hover{transform:translateY(-6px);box-shadow:0 18px 44px rgba(38,37,31,.1)}
+.step .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--terra);font-weight:700}
+.step h3{font-size:26px;margin:10px 0 8px}
+.step p{font-size:14.5px;color:#55544a}
+.step:last-child{background:var(--olive);color:var(--ivory);border-color:var(--olive)}
+.step:last-child h3{color:var(--ivory)}
+.step:last-child .k{color:#EBD9B8}
+.step:last-child p{color:#E4E0CF}
+.flowline{margin-top:64px;display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:center}
+.captures{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.capture{background:var(--white);border:1px solid rgba(38,37,31,.09);border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(38,37,31,.06)}
+.capture .src{display:block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--grey);font-weight:700}
+.capture .what{font-family:var(--disp);font-size:16.5px;font-weight:500}
+.arrow{font-family:var(--disp);font-size:34px;color:var(--terra)}
+.project-pill{justify-self:start;background:var(--olive);color:var(--ivory);font-family:var(--disp);font-size:clamp(22px,2.6vw,28px);font-weight:500;padding:16px 32px;border-radius:999px;box-shadow:0 16px 44px rgba(107,112,82,.35);white-space:nowrap}
+
+/* ---------- COMPARE ---------- */
+.compare h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px;max-width:24ch}
+.tablewrap{overflow-x:auto;margin-top:48px;border:1px solid rgba(38,37,31,.1);border-radius:18px;background:var(--white)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{padding:15px 16px;text-align:center;border-bottom:1px solid #EFE9DD}
+th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#55544a;font-weight:700;background:#FBF8F2}
+th:first-child,td:first-child{text-align:left;font-weight:600}
+td .yes{color:var(--olive);font-weight:700;font-size:16px}
+td .no{color:#C9C2B2;font-weight:700;font-size:15px}
+td .part{font-size:12.5px;color:var(--grey)}
+tr.lume td{background:#F2F3EA;font-weight:600}
+tr.lume td:first-child{color:var(--moss);letter-spacing:.24em;font-weight:700}
+tr:last-child td{border-bottom:none}
+.compare .capline{margin-top:22px;font-size:15px;color:#55544a;max-width:72ch}
+
+/* ---------- TRUST ---------- */
+.trust{background:var(--ivory);text-align:center}
+.trust h2{font-size:clamp(32px,4.6vw,54px);margin-top:16px}
+.trust .lede{margin:22px auto 0}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:48px;text-align:left}
+.tcell{background:var(--white);border:1px solid rgba(38,37,31,.07);border-radius:16px;padding:24px 22px}
+.tcell b{font-family:var(--disp);font-size:20px;font-weight:500;display:block;margin-bottom:6px}
+.tcell p{font-size:13.5px;color:#55544a}
+
+/* ---------- PLAN ---------- */
+.plan{background:var(--ink);color:var(--ivory)}
+.plan h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px;color:var(--ivory);max-width:22ch}
+.plan .lede{color:#C9C4B4}
+.bgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:50px}
+.bcol{background:rgba(248,244,236,.05);border:1px solid rgba(248,244,236,.14);border-radius:16px;padding:26px 24px}
+.bcol h3{font-size:21px;color:var(--ivory)}
+.bcol .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#D9B08C;font-weight:700;display:block;margin-bottom:10px}
+.bcol p{font-size:14px;color:#C9C4B4;margin-top:9px}
+
+/* ---------- INVEST ---------- */
+.invest{background:var(--stone)}
+.invest h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px;max-width:22ch}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+.icell{background:var(--white);border:1px solid rgba(38,37,31,.07);border-radius:16px;padding:28px 26px}
+.icell .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--terra);font-weight:700;display:block;margin-bottom:10px}
+.icell h3{font-size:22px}
+.icell p{font-size:14.5px;color:#55544a;margin-top:9px}
+.iask{margin-top:44px;font-family:var(--disp);font-style:italic;font-size:clamp(20px,2.6vw,26px);color:var(--moss);max-width:44ch}
+@media (max-width:940px){.igrid{grid-template-columns:1fr}}
+/* ---------- CTA / FOOTER ---------- */
+.cta{text-align:center;padding:120px 0}
+.cta h2{font-size:clamp(36px,5.4vw,62px);max-width:18ch;margin:20px auto 0}
+.cta h2 em{font-style:italic;color:var(--terra)}
+.cta p{margin:24px auto 0;max-width:54ch;color:#4b4a41;font-weight:300;font-size:18px}
+footer.bigfoot{background:var(--ink);color:var(--ivory);text-align:center;padding:88px 0 72px}
+.bigfoot.grainy>.wrap{position:relative;z-index:3}
+.bigfoot .fk{font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:#D9B08C;font-weight:700}
+.bigfoot .fw{font-family:'Marcellus',var(--disp);font-weight:400;font-size:clamp(52px,11vw,110px);letter-spacing:.28em;padding-left:.28em;line-height:1.15;margin-top:14px;position:relative;z-index:3}
+.bigfoot .ftag{font-family:var(--disp);font-style:italic;font-size:clamp(17px,2.3vw,22px);color:#C9C4B4;margin-top:4px}
+.bigfoot .fmeta{font-size:12.5px;color:#8A867B;margin-top:34px;letter-spacing:.04em}
+
+/* ---------- INDEX CARD + MARKET + EXTRAS ---------- */
+.indexcard{background:var(--white);border-radius:18px;padding:26px 30px 18px;box-shadow:0 16px 44px rgba(38,37,31,.08);border:1px solid rgba(38,37,31,.06)}
+.ixk{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--terra);font-weight:700}
+.ixt{font-size:14px;color:#55544a;margin:6px 0 14px}
+.market{background:var(--ink);color:var(--ivory)}
+.market h2{font-size:clamp(32px,4.4vw,52px);margin-top:16px;color:var(--ivory);max-width:24ch}
+.mcards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:48px}
+.mcard{border:1px solid rgba(248,244,236,.15);border-radius:16px;padding:26px 24px;background:rgba(248,244,236,.04)}
+.mnum{font-family:var(--disp);font-size:clamp(40px,4.6vw,56px);color:#D9B08C;line-height:1}
+.mlab{font-size:14px;color:#DCD7C7;margin-top:12px;line-height:1.5}
+.msrc{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8A867B;margin-top:12px}
+.mission{margin-top:44px;font-family:var(--disp);font-style:italic;font-size:clamp(20px,2.6vw,26px);color:var(--ivory);max-width:34ch}
+.beyond{margin-top:34px;text-align:center;font-family:var(--disp);font-style:italic;font-size:clamp(18px,2.3vw,22px);color:#6d6a5f;max-width:52ch;margin-left:auto;margin-right:auto}
+.phonecap{margin:0 0 18px;font-size:13.5px;color:#CFCBBA;text-align:center}
+/* ---------- REVEAL ---------- */
+.rv{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease, transform 1.1s ease}
+.rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .rv .card li,.rv.in .card li{animation:none !important;opacity:1;transform:none}
+  .hline span,.hero .cat,.hero .sub,.claims span,.hero .ctas,.lowerthird,.scrollcue{animation:none !important;opacity:1;transform:none}
+  .lt-track{animation:none !important;width:100%;justify-content:center;flex-wrap:wrap}
+  .orb{animation:none}
+  .phone{animation:none}
+  .step,.tabs a,.btn{transition:none}
+}
+@media (max-width:940px){
+  .grid2{grid-template-columns:1fr;gap:40px}
+  .steps{grid-template-columns:1fr 1fr}
+  .tgrid{grid-template-columns:1fr 1fr}
+  .mcards{grid-template-columns:1fr 1fr}
+  .bgrid{grid-template-columns:1fr}
+  .flowline{grid-template-columns:1fr;gap:18px;justify-items:center}
+  .captures{justify-content:center}
+  .arrow{transform:rotate(90deg)}
+  .project-pill{justify-self:center}
+}
+@media (max-width:560px){
+  section{padding:74px 0;scroll-margin-top:108px}
+  .steps,.tgrid,.mcards{grid-template-columns:1fr}
+  .card{padding:26px 22px 22px}
+  .card h3{font-size:25px}
+  .hero{padding:70px 0 80px}
+  .phones{gap:40px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="navtop">
+      <a class="brand" href="#top" aria-label="LUME home">
+        <span class="word">L<span class="uwrap">U</span>ME</span>
+      </a>
+     <a class="btn dark" style="padding:9px 20px;font-size:13.5px" href="mailto:hello.lumeapp@outlook.com?subject=Lets%20talk%20about%20LUME">Talk to me</a>
+    </div>
+    <div class="tabs" role="navigation" aria-label="Sections">
+      <a href="#problem" data-tab="problem">The problem</a>
+      <a href="#market" data-tab="market">The market</a>
+      <a href="#product" data-tab="product">The briefing</a>
+      <a href="#inside" data-tab="inside">Inside LUME</a>
+      <a href="#how" data-tab="how">How it works</a>
+      <a href="#compare" data-tab="compare">Compare</a>
+      <a href="#trust" data-tab="trust">Your data</a>
+      <a href="#plan" data-tab="plan">The plan</a>
+      <a href="#invest" data-tab="invest">Investors</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero grainy" id="top">
+  <div class="orb orb1" aria-hidden="true"></div>
+  <div class="orb orb2" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="cat">A new kind of app &middot; LUME remembers for you</span>
+    <div style="margin-top:30px">
+      <div class="hline one"><span>Everyone has AI.</span></div>
+      <div class="hline two"><span>None of it remembers you.</span></div>
+    </div>
+    <p class="sub">LUME connects everything you save, understands why it matters, and brings it back before you need it.</p>
+    <div class="claims">
+      <span><i class="dot"></i>Capture anything</span>
+      <span><i class="dot"></i>Organised by project</span>
+      <span><i class="dot"></i>Comes back to you</span>
+    </div>
+    <div class="lowerthird" aria-label="MyMind stores. Notion organises. ChatGPT answers. Nothing brings your life back to you. LUME does.">
+      <div class="lt-track" aria-hidden="true">
+        <span>MyMind stores</span><span>&middot;</span><span>Notion organises</span><span>&middot;</span><span>ChatGPT answers</span><span>&middot;</span><span class="hit">Nothing brings your life back to you</span><span>&middot;</span><span class="hit">LUME does</span><span>&middot;</span>
+        <span>MyMind stores</span><span>&middot;</span><span>Notion organises</span><span>&middot;</span><span>ChatGPT answers</span><span>&middot;</span><span class="hit">Nothing brings your life back to you</span><span>&middot;</span><span class="hit">LUME does</span><span>&middot;</span>
+      </div>
+    </div>
+    <div class="ctas">
+      <a class="btn ivory" href="#product">Meet the briefing</a>
+      <a class="btn ghost" href="#compare">See the comparison</a>
+    </div>
+  </div>
+  <span class="scrollcue">Scroll</span>
+</header>
+
+<section class="problem" id="problem">
+  <div class="wrap grid2">
+    <div class="rv">
+      <p class="lt"><em>01</em> The problem</p>
+      <h2>Your life isn&rsquo;t scattered. Your apps are.</h2>
+      <p style="margin-top:18px" class="lede">The pieces of what you&rsquo;re doing live in a dozen apps that never speak to each other. So the job of holding it together stays where it always has. In your head.</p>
+      <p class="tax">People don&rsquo;t buy organisation. They buy the feeling of not having to carry everything in their head.</p>
+    </div>
+    <div class="rv">
+      <div class="indexcard">
+      <p class="ixk">Exhibit A &middot; one real weekend away</p>
+      <p class="ixt">Nine pieces of a single small plan, and the eight different places they live right now.</p>
+      <div class="index" aria-label="Where the pieces of one weekend currently live">
+        <div class="row"><span class="n">01</span><span class="s">Hotel booking</span><span class="st">Email</span></div>
+        <div class="row"><span class="n">02</span><span class="s">What to wear</span><span class="st">ChatGPT</span></div>
+        <div class="row"><span class="n">03</span><span class="s">The outfit</span><span class="st">Screenshots</span></div>
+        <div class="row"><span class="n">04</span><span class="s">Makeup tutorial</span><span class="st">Saved link</span></div>
+        <div class="row"><span class="n">05</span><span class="s">Japanese restaurant</span><span class="st">Safari</span></div>
+        <div class="row"><span class="n">06</span><span class="s">DJ Nora tickets</span><span class="st">Email</span></div>
+        <div class="row"><span class="n">07</span><span class="s">Don&rsquo;t forget charger</span><span class="st">Voice memo</span></div>
+        <div class="row"><span class="n">08</span><span class="s">Drive up Friday</span><span class="st">Calendar</span></div>
+        <div class="row you"><span class="n">09</span><span class="s">Holding it all together</span><span class="st">Your head</span></div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="market grainy ondark" id="market">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>02</em> Who feels this</p>
+      <h2>A huge market, all losing the same battle.</h2>
+      <p class="lede" style="margin-top:18px;color:#C9C4B4">Storage is solved. Search is solved. Remembering is not. That gap is the company.</p>
+    </div>
+    <div class="mcards">
+      <div class="mcard rv"><div class="mnum">47%</div><p class="mlab">of our waking hours are spent thinking about something other than what we&rsquo;re doing</p><p class="msrc">Killingsworth &amp; Gilbert, Harvard, in Science</p></div>
+      <div class="mcard rv"><div class="mnum">1,200</div><p class="mlab">times a day the average worker toggles between apps and websites</p><p class="msrc">Harvard Business Review, 2022</p></div>
+      <div class="mcard rv"><div class="mnum">5 wks</div><p class="mlab">of work a year lost just reorienting after switching. Four hours every week</p><p class="msrc">Harvard Business Review, 2022</p></div>
+      <div class="mcard rv"><div class="mnum">800k+</div><p class="mlab">Australians live with ADHD, the people who feel the memory tax hardest</p><p class="msrc">Deloitte Access Economics</p></div>
+    </div>
+    <p class="mission rv">A brain constantly scanning its background memory for &ldquo;what did I forget?&rdquo; is a brain under permanent stress. LUME exists to hand that capacity back.</p>
+  </div>
+</section>
+
+<section class="briefing" id="product">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt" style="justify-content:center"><em>03</em> The product</p>
+      <h2>Meet the briefing.</h2>
+      <p class="lede" style="margin:20px auto 0">The night before, those nine pieces arrive as one card. LUME assembled it because it understood what you were doing.</p>
+    </div>
+    <div class="dawn rv">
+      <div class="card" role="img" aria-label="Example LUME briefing for a Brisbane weekend, with each item appearing one by one">
+        <span class="from">LUME briefing</span>
+        <h3>Brisbane Weekend</h3>
+        <p class="when">Friday, 6:00 pm. Everything for tomorrow, together.</p>
+        <ul>
+          <li><span class="dot"></span>Leave by 1:00 pm. Check in at the Kennigo at 2.</li>
+          <li><span class="dot"></span>25&deg; and sunny. The pink top wins.</li>
+          <li><span class="dot"></span>DJ Nora, Saturday 9:00 pm. Tickets ready to show.</li>
+          <li><span class="dot"></span>The Japanese place you saved, two blocks from the hotel.</li>
+          <li><span class="dot"></span>The outfit screenshot from three weeks ago.</li>
+          <li><span class="dot"></span>The makeup tutorial that goes with it.</li>
+          <li><span class="dot"></span>Charger. Headache tablets. Done.</li>
+        </ul>
+      </div>
+      <p class="cap">No searching. No filing. No remembering. That card is the whole product.</p>
+      <p class="beyond">Not just trips. A move, a wedding, a renovation, a campaign. Anything with pieces.</p>
+    </div>
+  </div>
+</section>
+
+<section class="inside grainy ondark" id="inside">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>04</em> Inside LUME</p>
+      <h2>And it isn&rsquo;t just trips. It&rsquo;s everything you&rsquo;re carrying.</h2>
+      <p class="lede" style="margin-top:18px">Open LUME on an ordinary morning. Everything you&rsquo;re carrying, on one calm screen.</p>
+    </div>
+    <div class="phones rv">
+      <div class="phoneblock">
+        <p class="phonecap"><b>The Today screen.</b> Every project you&rsquo;re running. Ready before you wake.</p>
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+            <div class="apphead">
+              <span class="day">Today &middot; Friday 16 May</span>
+              <h4>Good morning, Jodie.</h4>
+            </div>
+            <div class="pgroup">
+              <div class="plabel"><i style="background:#B96A4B"></i>Brisbane Weekend</div>
+              <div class="pitem"><b>Leave by 1:00 pm, check in at 2</b><span>Briefing ready. Bag list done.</span></div>
+              <div class="pitem"><b>DJ Nora, tomorrow 9:00 pm</b><span>Tickets saved from email &middot; Get cash out for vitamins</span></div>
+            </div>
+            <div class="pgroup">
+              <div class="plabel"><i style="background:#6B7052"></i>Work &middot; Q3 campaign</div>
+              <div class="pitem"><b>Campaign approval due today</b><span>Creative review at 2:00 pm</span></div>
+            </div>
+            <div class="pgroup">
+              <div class="plabel"><i style="background:#C9A54B"></i>Health</div>
+              <div class="pitem"><b>Blood test tomorrow, 8:00 am</b><span>Fast after midnight &middot; Referral saved, ready to show</span></div>
+            </div>
+            <div class="foot">LUME &middot; EVERYTHING YOU NEED, BEFORE YOU NEED IT</div>
+          </div>
+        </div>
+      </div>
+      <div class="phoneblock">
+        <p class="phonecap"><b>Inside a project.</b> Every tile is the real thing, kept together and alive. Tap the tickets, they open.</p>
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+            <div class="projhead"><h4>Brisbane Weekend</h4><span style="font-size:18px;color:#B96A4B">&#9662;</span></div>
+            <div class="projtabs"><span class="on">Overview</span><span>Map</span><span>Plan</span><span>Timeline</span></div>
+            <div class="tiles">
+              <div class="tile t-outfit"><span>Screenshot</span><b>Outfit ideas</b></div>
+              <div class="tile t-tut"><div class="play"></div><span>Saved link</span><b>Makeup tutorial</b></div>
+              <div class="tile t-food"><span>Safari</span><b>Japanese restaurant</b></div>
+              <div class="tile t-dj"><span>Email</span><b>DJ Nora, Sat 9pm</b></div>
+              <div class="tile t-hotel"><span>Email</span><b>Hotel: Kennigo</b></div>
+              <div class="tile t-note"><span>LUME note</span><b>Don&rsquo;t forget: check in 2pm, charger, headache tablets</b></div>
+            </div>
+            <div class="uplist">
+              <div class="ulabel">Upcoming</div>
+              <div class="uprow"><b>Fri &middot; Drive to Brisbane</b><span>1:00 pm</span></div>
+              <div class="uprow"><b>Fri &middot; Check in, Kennigo</b><span>2:00 pm</span></div>
+              <div class="uprow"><b>Sat &middot; DJ Nora</b><span>9:00 pm</span></div>
+              <div class="uprow"><b>Sun &middot; Surf at Kings Beach</b><span>6:00 am &middot; water 21&deg;</span></div>
+            </div>
+            <div class="foot">SEVEN SAVES, ONE PROJECT, ZERO FILING</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>05</em> How it works</p>
+      <h2>Capture once. LUME remembers the rest.</h2>
+    </div>
+    <div class="steps">
+      <div class="step rv"><span class="k">One</span><h3>Share it in</h3><p>From any app. Screenshots, links, voice notes, forwarded emails.</p></div>
+      <div class="step rv"><span class="k">Two</span><h3>LUME reads what it is</h3><p>A booking. A ticket. An idea. Dates, places and people, pulled out.</p></div>
+      <div class="step rv"><span class="k">Three</span><h3>It finds its project</h3><p>One tap says yes. A wrong guess is one tap, and it learns.</p></div>
+      <div class="step rv"><span class="k">Four</span><h3>It comes back</h3><p>A card the night before. The Today screen every morning.</p></div>
+    </div>
+    <div class="flowline rv">
+      <div class="captures">
+        <div class="capture"><span class="src">Email</span><span class="what">Hotel booking</span></div>
+        <div class="capture"><span class="src">ChatGPT</span><span class="what">What to wear</span></div>
+        <div class="capture"><span class="src">Screenshot</span><span class="what">The outfit</span></div>
+        <div class="capture"><span class="src">Safari</span><span class="what">Japanese restaurant</span></div>
+        <div class="capture"><span class="src">Email</span><span class="what">DJ Nora tickets</span></div>
+        <div class="capture"><span class="src">Voice note</span><span class="what">Don&rsquo;t forget charger</span></div>
+        <div class="capture"><span class="src">Link</span><span class="what">Makeup tutorial</span></div>
+      </div>
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+      <div class="project-pill">Brisbane Weekend</div>
+    </div>
+  </div>
+</section>
+
+<section class="compare" id="compare">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>06</em> The comparison</p>
+      <h2>The pieces exist. No product joins them.</h2>
+    </div>
+    <div class="tablewrap rv">
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Captures anything</th><th>Understands why</th><th>Organised by projects</th><th>Across your apps</th><th>Comes back to you</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Apple Notes</td><td><span class="part">Typed notes</span></td><td><span class="no">&#10005;</span></td><td><span class="part">Folders, manual</span></td><td><span class="no">&#10005;</span></td><td><span class="no">&#10005;</span></td></tr>
+          <tr><td>Notion</td><td><span class="part">Manual</span></td><td><span class="part">Partial</span></td><td><span class="part">You build it</span></td><td><span class="part">Limited</span></td><td><span class="no">&#10005;</span></td></tr>
+          <tr><td>ChatGPT</td><td><span class="part">Conversations</span></td><td><span class="part">Inside one chat</span></td><td><span class="part">Chat projects</span></td><td><span class="no">&#10005;</span></td><td><span class="no">&#10005;</span></td></tr>
+          <tr><td>MyMind</td><td><span class="yes">&#10003;</span></td><td><span class="part">What, not why</span></td><td><span class="no">&#10005;</span></td><td><span class="no">&#10005;</span></td><td><span class="no">&#10005;</span></td></tr>
+          <tr><td>TripIt</td><td><span class="part">Bookings only</span></td><td><span class="part">Travel only</span></td><td><span class="part">Trips only</span></td><td><span class="part">Email only</span></td><td><span class="part">Travel alerts</span></td></tr>
+          <tr class="lume"><td>LUME</td><td><span class="yes">&#10003;</span></td><td><span class="yes">&#10003;</span></td><td><span class="yes">&#10003;</span></td><td><span class="yes">&#10003;</span></td><td><span class="yes">&#10003;</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="capline rv">Apple&rsquo;s Siri is the honest shadow: real awareness, but reactive, Apple only, and blind to where people actually save things. Second brains make you do the building. ADHD planners run your day, not your stuff. LUME is proactive, cross platform, whole of project. That&rsquo;s the ground.</p>
+  </div>
+</section>
+
+<section class="trust" id="trust">
+  <div class="wrap rv">
+    <p class="lt" style="justify-content:center"><em>07</em> Trust</p>
+    <h2>Your data belongs to you.</h2>
+    <p class="lede" style="margin-left:auto;margin-right:auto">Trust isn&rsquo;t a feature here. It&rsquo;s the product.</p>
+    <div class="tgrid">
+      <div class="tcell"><b>You choose</b><p>Only what you deliberately share ever enters.</p></div>
+      <div class="tcell"><b>You can leave</b><p>Disconnect, or delete everything, any time.</p></div>
+      <div class="tcell"><b>No advertising</b><p>Subscription only. You&rsquo;re the customer, never the product.</p></div>
+      <div class="tcell"><b>No selling data</b><p>Your memory stays yours. Full stop.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="plan grainy ondark" id="plan">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>08</em> The plan</p>
+      <h2>Small on purpose, tested before built.</h2>
+      <p class="lede" style="margin-top:18px">Version one does three things: captures, connects, returns. And it gets tested before it gets built.</p>
+    </div>
+    <div class="bgrid">
+      <div class="bcol rv"><span class="k">What gets built first</span><h3>Deliberately tiny</h3><p>Share things in, forward emails, calendar read. The Today screen and the night before card. Nothing else.</p></div>
+      <div class="bcol rv"><span class="k">How we&rsquo;ll know</span><h3>Two tests, one question</h3><p>A wrong guess is one tap. A wrong item in a briefing is fatal. And by week three: still sharing, and did the card feel like relief?</p></div>
+      <div class="bcol rv"><span class="k">Before any money</span><h3>The two week trial</h3><p>Five people, one email address, briefings built by hand. Kill criteria written in advance. If it lands, it gets built.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="invest" id="invest">
+  <div class="wrap">
+    <div class="rv">
+      <p class="lt"><em>09</em> For investors</p>
+      <h2>The business, in five beats.</h2>
+    </div>
+    <div class="igrid">
+      <div class="icell rv"><span class="k">The category</span><h3>A new one, nameable and ours</h3><p>A new, nameable category at an intersection nobody occupies: capture anything, organised by project, proactive. Small enough to defend, real enough to matter.</p></div>
+      <div class="icell rv"><span class="k">Revenue model</span><h3>Recurring revenue. Built to scale.</h3><p>LUME uses a freemium subscription model. Users start free, then upgrade to unlock unlimited projects, AI briefings and premium integrations. As more context is added over time, the product becomes harder to leave, creating strong retention and recurring revenue.</p></div>
+      <div class="icell rv"><span class="k">Why now</span><h3>The window just opened</h3><p>AI can finally read intent from a screenshot. Apple and Google are teaching the whole market to expect an AI that knows them, inside their own walls. The independent, cross platform, whole of life version is the opening they leave behind.</p></div>
+      <div class="icell rv"><span class="k">The moat</span><h3>It gets personal</h3><p>Every one tap correction trains a memory of you that no competitor demo can copy, and the no ads trust position is one the platform giants cannot claim cleanly. Switching away means leaving your context behind.</p></div>
+      <div class="icell rv"><span class="k">Capital discipline</span><h3>Milestones before money</h3><p>A two week hand run trial with kill criteria in writing, then a three to four month v1 by a tiny team. Every dollar follows a proven number, not a hope.</p></div>
+      <div class="icell rv"><span class="k">The wedge</span><h3>Projects people search for</h3><p>Nobody googles &ldquo;remember my life,&rdquo; but millions google moving house checklists and wedding planners. Project templates are the acquisition channel and the onboarding in one.</p></div>
+    </div>
+    <p class="iask rv">The ask, honestly: a technical partner and early believers now, with a modest pre-seed to follow once the trial proves its two numbers.</p>
+    <p class="rv" style="margin-top:26px"><a class="btn dark" href="lume-investors.html">Read the full investor story</a></p>
+  </div>
+</section>
+
+<section class="cta" id="talk">
+  <div class="wrap rv">
+    <p class="eyebrow">So.</p>
+    <h2>Would you use it? <em>Would you help me build it?</em></h2>
+    <p>Be honest with me. If there's a hole in this, I'd rather find it now than after launch. Whether you're an investor, builder, potential user or simply think I'm wrong, I'd genuinely love to hear from you.</p>
+     </p>
+
+  <a class="btn dark" style="margin-top:34px" href="mailto:hello.lumeapp@outlook.com?subject=Tell%20me%20the%20truth%20about%20LUME&body=Hi%20Jodie,%0A%0A">Tell me the truth</a>
+
+  </div>
+</section>
+
+<footer class="bigfoot grainy">
+  <div class="wrap">
+    <p class="fk">Bringing what matters to light</p>
+    <div class="fw" aria-label="LUME">L<span class="uwrap">U<span class="uglow"></span></span>ME</div>
+    <div class="spread"></div>
+    <p class="ftag">Everything you need, before you need it.</p>
+    <p class="fmeta">Made on the Sunshine Coast, 2026. Working name, pending the boring legal checks.</p>
+  </div>
+</footer>
+
+<script>
+window.addEventListener('load', function(){ document.body.classList.add('play'); });
+// subtle parallax on hero glow, guarded for reduced motion
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const o1=document.querySelector('.orb1'), o2=document.querySelector('.orb2');
+  let ticking=false;
+  window.addEventListener('scroll', ()=>{
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(()=>{
+      const y=window.scrollY;
+      if(o1) o1.style.marginTop = (y*0.12)+'px';
+      if(o2) o2.style.marginTop = (y*-0.08)+'px';
+      ticking=false;
+    });
+  },{passive:true});
+}
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+},{threshold:.14});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const tabs = Array.from(document.querySelectorAll('.tabs a'));
+const targets = tabs.map(t=>document.querySelector(t.getAttribute('href')));
+const spy = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      tabs.forEach(t=>t.classList.toggle('active', t.getAttribute('href')==='#'+e.target.id));
+    }
+  });
+},{rootMargin:'-30% 0px -60% 0px'});
+targets.forEach(t=>{ if(t) spy.observe(t); });
+</script>
+</body>
+</html>
