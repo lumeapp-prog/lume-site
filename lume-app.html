@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUME test app</title>
+<meta name="claude:search" content="A personal test version of LUME, an app that remembers for you. Paste text, links, forwarded emails or screenshots, or speak a note, and Claude reads it, files it into a project and pulls out dates. A calm Today screen and a night before briefing bring things back, with a trial panel that tracks whether the habit sticks. Similar to a second brain, a project inbox or a personal planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, personal; a quiet companion, never a dashboard.
+   IDEA: the LUME night before card, a small lit object in a dim room.
+   PICTURE: the working app itself: capture box, then Today, then projects.
+   COLOUR and TYPE: LUME brand. Ivory ground, moss ink, terra accent; night is moss dark. Cormorant + Karla.
+   LAYOUT: one calm column up to 760px, sticky tabs, cards stacked. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F8F4EC,#1b1d16);--card:light-dark(#FFFFFF,#25281e);--stone:light-dark(#EDE6D9,#2e3226);
+--line:light-dark(#E2D9C8,#3a3f30);--ink:light-dark(#26251F,#F3EEE3);--soft:light-dark(#6f6b60,#b5b0a3);
+--moss:light-dark(#474C39,#c9cfb2);--olive:#6B7052;--terra:light-dark(#B96A4B,#e0906f);--glow:light-dark(#fff6e3,#3b3423)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 80px}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,44px)}h2{font-size:28px}h3{font-size:22px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:22px 0 6px;flex-wrap:wrap}
+.mark{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:.3em;color:var(--moss)}
+.mark b{color:var(--terra);font-weight:600}
+.status{font-size:13px;color:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;padding:10px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{flex:none}
+button,.btn{font:600 15px Karla,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+nav button[aria-current=true]{background:var(--moss);color:var(--bg);border-color:var(--moss)}
+.pri{background:var(--terra);border-color:var(--terra);color:#fff}
+.ghost{background:transparent}
+.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.cap{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 10px 30px -18px rgba(40,35,20,.35)}
+textarea,input,select{width:100%;font:16px Karla,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:92px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grow{flex:1}
+.hint{font-size:13px;color:var(--soft)}
+.drop.on{outline:2px dashed var(--terra)}
+.preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.preview img{height:64px;border-radius:8px;border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:12px 0}
+.brief{background:var(--glow);border-color:light-dark(#efd9ad,#5b4d2c)}
+.brief ul{margin:8px 0 0;padding-left:20px}.brief li{margin:4px 0}
+.kick{font-size:13px;color:var(--terra);font-weight:700;margin-bottom:4px}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.when{font-weight:700;color:var(--moss);white-space:nowrap;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.tile img{width:100%;max-height:150px;object-fit:cover;border-radius:8px}
+.type{font-size:12px;font-weight:700;color:var(--olive);text-transform:capitalize}
+.tile p{margin:0;font-size:14px;color:var(--soft)}
+.tile a{color:var(--terra);font-size:14px;overflow-wrap:anywhere}
+.done{opacity:.5}.done b{text-decoration:line-through}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{min-height:38px;padding:0 14px;border-radius:19px;font-size:14px}
+.chip.sel{background:var(--moss);color:var(--bg);border-color:var(--moss)}
+.proj{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;width:100%;text-align:left;height:auto;padding:14px 18px;border-radius:18px;margin:10px 0}
+.proj small{display:block;font-weight:400;color:var(--soft)}
+.stat:first-child{border-top:0}.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.bar{grid-column:1/-1;height:8px;background:var(--stone);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--olive)}
+.big{font-variant-numeric:lining-nums;font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;white-space:nowrap}
+.empty{text-align:center;color:var(--soft);padding:28px 10px}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+.thinking{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.thinking{animation:none}}
+[hidden]{display:none!important}
+@media(max-width:600px){h2{font-size:24px}.cap{padding:12px}.list li{grid-template-columns:4.6em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">L<b>U</b>ME</div>
+    <div class="status" id="status">Opening your memory…</div>
+  </header>
+
+  <section class="cap drop" id="cap" aria-label="Capture">
+    <label for="txt" class="hint">Paste anything: a link, a forwarded email, a note to self. Or add a screenshot.</label>
+    <textarea id="txt" placeholder="e.g. Dentist moved to Thu 12 Dec, 3:15pm. Bring the referral."></textarea>
+    <div class="preview" id="prev"></div>
+    <div class="row">
+      <label class="btn ghost sm" style="display:inline-flex;align-items:center">Add screenshot<input type="file" id="file" accept="image/*" multiple hidden></label>
+      <button class="ghost sm" id="mic" hidden>Speak</button>
+      <span class="grow"></span>
+      <button class="pri" id="save">Save to LUME</button>
+    </div>
+    <div id="suggest"></div>
+  </section>
+
+  <nav aria-label="Views">
+    <button data-v="today" aria-current="true">Today</button>
+    <button data-v="projects">Projects</button>
+    <button data-v="trial">My trial</button>
+  </nav>
+
+  <main id="view"></main>
+  <p class="note">Your saves are private to you. Claude reads each one only when you save it or ask for a briefing.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nice=s=>{if(s===today())return 'Today';if(s===addDays(today(),1))return 'Tomorrow';const d=parseYmd(s);return DAY[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'misc';
+
+let S={items:{},projects:[],log:{opens:[],briefs:[],first:null}};
+let store=null,col=null,sample=null,view='today',openProj=null,pending=[],draft=null,briefs={};
+
+/* ---------- storage: db per person, falling back to this device ---------- */
+const LS='lume-test-v1';
+const local={load(){try{return JSON.parse(localStorage.getItem(LS))||null}catch(e){return null}},save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}};
+async function put(id,data){
+  if(id.startsWith('i-'))S.items[id]=data;
+  if(col){try{await col.doc(id).set(data)}catch(e){status('Could not save just now. Try again in a moment.')}}else local.save();
+}
+async function del(id){delete S.items[id];if(col){try{await col.doc(id).delete()}catch(e){}}else local.save();render()}
+const saveMeta=()=>col?col.doc('meta').set({projects:S.projects,log:S.log}).catch(()=>{}):local.save();
+function status(t){$('#status').textContent=t}
+
+async function boot(){
+  const loaded=local.load();if(loaded)S=Object.assign(S,loaded);
+  render();
+  const cu=n=>window.claude?claude.use(n):Promise.resolve(null);
+  const [db,user]=await Promise.all([cu('db'),cu('user')]).catch(()=>[null,null]);
+  const uid=user?await user.id().catch(()=>null):null;
+  if(db&&uid){
+    col=db.collection('data/users/'+uid);
+    const timer=setTimeout(()=>status('Still connecting. Your memory may be out of date.'),10000);
+    col.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){clearTimeout(timer);status('Synced across your devices')}
+      const items={};let meta=null;
+      for(const d of snap.docs){const v=d.data();if(d.id==='meta')meta=v;else if(d.id.startsWith('i-'))items[d.id]=v}
+      S.items=items;
+      if(meta){S.projects=meta.projects||[];S.log=Object.assign({opens:[],briefs:[],first:null},meta.log||{})}
+      markOpen();render();
+    },()=>{clearTimeout(timer);status('Lost the connection. Saves stay on this device for now.');col=null});
+  }else{status('Saved on this device only');markOpen();render()}
+  sample=await cu('sample').catch(()=>null);
+  if(!sample)status('Claude is not available here, so saves go to an inbox for you to file.');
+  const d=await cu('dictation').catch(()=>null);
+  if(d)setupMic(d);
+}
+let opened=false;
+function markOpen(){if(opened)return;opened=true;const t=today();if(!S.log.opens.includes(t)){S.log.opens=[...S.log.opens,t].slice(-120);saveMeta()}}
+
+/* ---------- capture ---------- */
+function setupMic(d){
+  const b=$('#mic');b.hidden=false;let on=false,base='';
+  d.onPartial(({text})=>{$('#txt').value=base+text});
+  d.onFinal(({text})=>{base+=text+' ';$('#txt').value=base});
+  d.onState(({state})=>{on=state==='listening';b.textContent=on?'Stop':'Speak'});
+  b.onclick=()=>{if(on){d.stop().catch(()=>{});return}base=$('#txt').value?$('#txt').value+' ':'';d.start().catch(e=>{if(e&&e.code==='not_granted')b.hidden=true})};
+}
+function shrink(file,max,q){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res({blob:b,url:c.toDataURL('image/jpeg',q)}),'image/jpeg',.85);URL.revokeObjectURL(img.src)};img.onerror=()=>res(null);img.src=URL.createObjectURL(file)})}
+async function addFiles(files){
+  for(const f of files){if(!f.type.startsWith('image/'))continue;const big=await shrink(f,1200,.8),thumb=await shrink(f,360,.6);if(big&&thumb)pending.push({blob:big.blob,thumb:thumb.url})}
+  $('#prev').innerHTML=pending.map(p=>`<img alt="Screenshot to save" src="${p.thumb}">`).join('');
+}
+$('#file').onchange=e=>addFiles([...e.target.files]);
+const cap=$('#cap');
+cap.addEventListener('dragover',e=>{e.preventDefault();cap.classList.add('on')});
+cap.addEventListener('dragleave',()=>cap.classList.remove('on'));
+cap.addEventListener('drop',e=>{e.preventDefault();cap.classList.remove('on');addFiles([...e.dataTransfer.files])});
+$('#txt').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();addFiles(f)}});
+
+const TYPES=['booking','ticket','appointment','task','idea','link','note','document','reminder'];
+async function readIt(text,imgs){
+  const names=S.projects.map(p=>p.name);
+  const prompt=`You are LUME, an app that files a person's saved things into their life projects. Today is ${today()} (${DAY[new Date().getDay()]}), Australia.
+Existing projects: ${names.length?names.join('; '):'none yet'}.
+Read the saved item (text below${imgs.length?' and the attached screenshot':''}). Work out what it is and why the person saved it.
+Reply with JSON only:
+{"title":"short plain title, max 7 words","type":"one of ${TYPES.join('|')}","summary":"one sentence on what matters about it","project":"best existing project name, or a short new project name (2 to 3 words) if none fits","alternatives":["up to 2 other plausible project names"],"dates":[{"date":"YYYY-MM-DD","time":"HH:MM or empty","what":"what happens then, max 8 words"}],"url":"first https link in it or empty","todo":true or false}
+Use Australian spelling. Resolve relative dates like "Friday" against today. If there are no dates use [].
+Saved item:
+"""${text.slice(0,6000)}"""`;
+  const opts={modelTier:'quick'};if(imgs.length)opts.images=imgs;
+  try{return await sample.json(prompt,opts)}catch(e){
+    if(e&&e.code==='not_granted')throw e;
+    const r=await sample(prompt,opts);const m=r.text.match(/\{[\s\S]*\}/);return JSON.parse(m[0]);
+  }
+}
+$('#save').onclick=async()=>{
+  const text=$('#txt').value.trim();if(!text&&!pending.length)return;
+  const btn=$('#save');btn.disabled=true;btn.textContent='Reading…';btn.classList.add('thinking');
+  let r=null;
+  if(sample){try{
+    let imgs=pending.map(p=>p.blob);
+    if(imgs.length){const lim=await sample.limits().catch(()=>null);if(!lim||!lim.images)imgs=[]}
+    r=await readIt(text||'(screenshot only)',imgs);
+  }catch(e){if(e&&e.code==='rate_limited')status('Claude is busy. Saved to your inbox instead.')}}
+  if(!r)r={title:text.split('\n')[0].slice(0,60)||'Screenshot',type:'note',summary:'',project:'Inbox',alternatives:[],dates:[],url:(text.match(/https:\/\/\S+/)||[''])[0],todo:false};
+  draft={r,text,thumbs:pending.map(p=>p.thumb).slice(0,2)};
+  btn.disabled=false;btn.textContent='Save to LUME';btn.classList.remove('thinking');
+  showSuggest();
+};
+function showSuggest(){
+  const {r}=draft;const opts=[...new Set([r.project,...(r.alternatives||[]),...S.projects.map(p=>p.name)].filter(Boolean))].slice(0,7);
+  draft.choice=draft.choice||r.project;
+  const dates=(r.dates||[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.date));
+  $('#suggest').innerHTML=`<div class="card brief" style="margin-top:14px">
+    <div class="kick">LUME thinks this is ${esc(/^[aeiou]/i.test(r.type||'')?'an':'a')} ${esc(r.type||'note')}</div>
+    <h3>${esc(r.title)}</h3>
+    ${r.summary?`<p style="margin:6px 0 0">${esc(r.summary)}</p>`:''}
+    ${dates.length?`<ul class="list">${dates.map(d=>`<li><span class="when">${esc(nice(d.date))}</span><span>${esc(d.time?d.time+' · ':'')}${esc(d.what)}</span></li>`).join('')}</ul>`:''}
+    <div class="hint" style="margin-top:10px">Which project?</div>
+    <div class="chips">${opts.map(o=>`<button class="chip ${o===draft.choice?'sel':''}" data-p="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <div class="row"><input id="newp" placeholder="Or a new project name" class="grow"></div>
+    <div class="row"><button class="pri" id="keep">Keep it</button><button class="ghost" id="drop">Cancel</button></div></div>`;
+  for(const b of document.querySelectorAll('#suggest .chip'))b.onclick=()=>{draft.choice=b.dataset.p;$('#newp').value='';showSuggest()};
+  $('#drop').onclick=()=>{draft=null;$('#suggest').innerHTML=''};
+  $('#keep').onclick=keep;
+}
+async function keep(){
+  const {r,text,thumbs}=draft;const name=($('#newp').value.trim()||draft.choice||'Inbox').slice(0,40);
+  let p=S.projects.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!p){p={id:slug(name)+'-'+Date.now().toString(36),name};S.projects=[...S.projects,p]}
+  const now=Date.now(),id='i-'+now.toString(36);
+  const item={title:String(r.title||'Saved item').slice(0,90),type:TYPES.includes(r.type)?r.type:'note',summary:String(r.summary||'').slice(0,300),
+    project:p.id,text:text.slice(0,4000),url:safeUrl(r.url),thumb:thumbs[0]||'',
+    dates:(r.dates||[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.date)).slice(0,6).map(d=>({date:d.date,time:String(d.time||'').slice(0,5),what:String(d.what||'').slice(0,80)})),
+    todo:!!r.todo,done:false,created:now,day:today(),guess:String(r.project||''),guessRight:name.toLowerCase()===String(r.project||'').toLowerCase()};
+  if(!S.log.first){S.log.first=today()}
+  draft=null;pending=[];$('#txt').value='';$('#prev').innerHTML='';$('#suggest').innerHTML='';
+  await put(id,item);await saveMeta();status('Saved to '+p.name);render();
+}
+
+/* ---------- views ---------- */
+const items=()=>Object.entries(S.items).map(([id,v])=>({id,...v}));
+const projName=id=>(S.projects.find(p=>p.id===id)||{name:'Inbox'}).name;
+function upcoming(list,from,days){
+  const out=[];const end=addDays(from,days);
+  for(const it of list)for(const d of it.dates||[])if(d.date>=from&&d.date<=end&&!it.done)out.push({...d,it});
+  return out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+function render(){
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.v===view);
+  const v=$('#view');
+  if(view==='today')v.innerHTML=todayView();
+  else if(view==='projects')v.innerHTML=openProj?projectView(openProj):projectsView();
+  else v.innerHTML=trialView();
+  wire();
+}
+function todayView(){
+  const h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const all=items(),t=today(),tom=addDays(t,1);
+  const soon=upcoming(all,t,7),todos=all.filter(i=>i.todo&&!i.done);
+  const tomProj=[...new Set(upcoming(all,tom,0).map(x=>x.it.project))];
+  if(!all.length)return `<h1 style="margin-top:22px">${greet}.</h1><div class="empty"><p>Nothing saved yet.</p><p>Start by pasting something you would normally screenshot or email to yourself. A booking, a ticket, a link you mean to come back to.</p></div>`;
+  const byP={};for(const x of soon)(byP[x.it.project]=byP[x.it.project]||[]).push(x);
+  return `<h1 style="margin-top:22px">${greet}.</h1><p class="hint">${esc(nice(t))}, ${parseYmd(t).getDate()} ${MON[parseYmd(t).getMonth()]}. Everything coming up this week, by project.</p>
+  ${tomProj.map(pid=>briefCard(pid,tom)).join('')}
+  ${Object.keys(byP).length?Object.entries(byP).map(([pid,xs])=>`<div class="card"><h3>${esc(projName(pid))}</h3><ul class="list">${xs.map(x=>`<li><span class="when">${esc(nice(x.date))}</span><span>${esc(x.time?x.time+' · ':'')}${esc(x.what||x.it.title)}</span></li>`).join('')}</ul></div>`).join(''):'<div class="empty">Nothing dated this week.</div>'}
+  ${todos.length?`<div class="card"><h3>Still to do</h3><ul class="list">${todos.map(i=>`<li><span class="when">${esc(projName(i.project).slice(0,10))}</span><span><b>${esc(i.title)}</b> <button class="ghost sm" data-done="${esc(i.id)}">Done</button></span></li>`).join('')}</ul></div>`:''}`;
+}
+function briefCard(pid,date){
+  const k=pid+'|'+date,b=briefs[k];
+  if(!b)return `<div class="card brief"><div class="kick">Tomorrow</div><h3>${esc(projName(pid))}</h3><p style="margin:6px 0 10px">Something is on tomorrow. Want the night before briefing?</p><button class="pri" data-brief="${esc(pid)}" data-date="${esc(date)}" ${sample?'':'disabled'}>Brief me</button></div>`;
+  if(b.loading)return `<div class="card brief thinking"><div class="kick">Tomorrow</div><h3>${esc(projName(pid))}</h3><p>Pulling it together…</p></div>`;
+  const rated=S.log.briefs.find(x=>x.key===k);
+  return `<div class="card brief"><div class="kick">LUME briefing · ${esc(nice(date))}</div><h3>${esc(b.headline||projName(pid))}</h3>
+  <ul>${(b.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+  ${(b.bring||[]).length?`<p style="margin:10px 0 0"><b>Bring:</b> ${esc(b.bring.join(', '))}</p>`:''}
+  <div class="row">${rated?`<span class="hint">Thanks. Logged as ${rated.useful?'useful':'not useful'}.</span>`:`<span class="hint grow">Did this help?</span><button class="sm" data-rate="1" data-k="${esc(k)}">Yes</button><button class="sm ghost" data-rate="0" data-k="${esc(k)}">Not really</button>`}</div></div>`;
+}
+async function makeBrief(pid,date){
+  const k=pid+'|'+date;briefs[k]={loading:true};render();
+  const its=items().filter(i=>i.project===pid&&!i.done).slice(-40).map(i=>({title:i.title,type:i.type,summary:i.summary,dates:i.dates,link:i.url,note:i.text.slice(0,400)}));
+  const prompt=`You are LUME. Write the night before briefing for the project "${projName(pid)}" for ${date} (${nice(date)}). Today is ${today()}, Australia.
+Use only the saved items below. Be warm, short and concrete, like a friend who has everything ready. Lead with what happens and when to leave or arrive if known. Mention tickets, bookings or documents to have ready. No invented facts. Australian spelling. No dashes.
+Reply with JSON only: {"headline":"max 8 words","lines":["3 to 6 short lines"],"bring":["things to bring or have ready, can be empty"]}
+Items: ${JSON.stringify(its)}`;
+  try{briefs[k]=await sample.json(prompt,{modelTier:'default'})}catch(e){briefs[k]={headline:'Could not write the briefing',lines:['Claude did not answer this time. Try again in a minute.']}}
+  render();
+}
+function projectsView(){
+  const all=items();
+  if(!S.projects.length)return '<div class="empty">Projects appear here as you save things.</div>';
+  return `<h2 style="margin-top:22px">Your projects</h2>`+S.projects.map(p=>{
+    const its=all.filter(i=>i.project===p.id),nx=upcoming(its,today(),60)[0];
+    return `<button class="proj card" data-open="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>${its.length} saved${nx?' · next: '+esc(nice(nx.date))+', '+esc(nx.what):''}</small></span><span aria-hidden="true">›</span></button>`}).join('');
+}
+function projectView(pid){
+  const its=items().filter(i=>i.project===pid).sort((a,b)=>b.created-a.created),t=today();
+  const up=upcoming(its,t,90),next=up[0];
+  return `<div class="row" style="margin-top:16px"><button class="ghost sm" data-back>‹ All projects</button></div>
+  <h2 style="margin-top:10px">${esc(projName(pid))}</h2>
+  ${next?briefCard(pid,next.date):''}
+  ${up.length?`<div class="card"><h3>Coming up</h3><ul class="list">${up.map(x=>`<li><span class="when">${esc(nice(x.date))}</span><span>${esc(x.time?x.time+' · ':'')}${esc(x.what||x.it.title)}</span></li>`).join('')}</ul></div>`:''}
+  <div class="tiles">${its.map(i=>`<div class="tile ${i.done?'done':''}">
+    <span class="type">${esc(i.type)}</span><b>${esc(i.title)}</b>
+    ${i.thumb&&i.thumb.startsWith('data:image/')?`<img alt="" src="${esc(i.thumb)}">`:''}
+    ${i.summary?`<p>${esc(i.summary)}</p>`:''}
+    ${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\//,'').slice(0,48))}</a>`:''}
+    <div class="row" style="margin-top:auto">
+      <select aria-label="Move to project" data-move="${esc(i.id)}"><option value="">Move to…</option>${S.projects.filter(p=>p.id!==pid).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+      ${i.todo?`<button class="sm ghost" data-done="${esc(i.id)}">${i.done?'Undo':'Done'}</button>`:''}
+      <button class="sm ghost" data-del="${esc(i.id)}">Delete</button></div></div>`).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="ghost sm" data-rename="${esc(pid)}">Rename project</button></div>`;
+}
+function trialView(){
+  const all=items(),t=today(),first=S.log.first;
+  const dayN=first?Math.round((parseYmd(t)-parseYmd(first))/864e5)+1:0;
+  const capDays=new Set(all.map(i=>i.day));
+  const last7=[...Array(7)].map((_,k)=>addDays(t,-k));
+  const capWeek=all.filter(i=>last7.includes(i.day)).length;
+  const activeWeek=last7.filter(d=>capDays.has(d)||S.log.opens.includes(d)).length;
+  const guessed=all.filter(i=>i.guess),right=guessed.filter(i=>i.guessRight).length;
+  const rated=S.log.briefs,useful=rated.filter(b=>b.useful).length;
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const stat=(label,val,sub,p)=>`<div class="stat"><div><b>${label}</b><div class="hint">${sub}</div></div><div class="big">${val}</div>${p==null?'':`<div class="bar"><i style="width:${Math.min(100,p)}%"></i></div>`}</div>`;
+  const verdict=!first?'Start saving things and this fills in.':dayN<21?`Day ${dayN} of 21. The real test is week three: are you still saving things without thinking about it?`:(activeWeek>=4&&pct(right,guessed.length)>=70)?'Week three and still going. That is the signal the idea is worth building.':'Week three and the habit has faded. Worth asking honestly why before building more.';
+  return `<h2 style="margin-top:22px">My trial</h2><p class="hint">Your own kill criteria from the pitch: a wrong guess should be rare, briefings must be right, and by week three you should still be sharing things in.</p>
+  <div class="card brief"><p style="margin:0">${esc(verdict)}</p></div>
+  <div class="card">
+  ${stat('Days in',dayN,first?'Since '+esc(nice(first)):'Not started',pct(dayN,21))}
+  ${stat('Active days this week',activeWeek+'/7','Opened or saved something',pct(activeWeek,7))}
+  ${stat('Saved this week',capWeek,all.length+' in total',null)}
+  ${stat('First guess right',guessed.length?pct(right,guessed.length)+'%':'none yet','LUME picked the right project, out of '+guessed.length,pct(right,guessed.length))}
+  ${stat('Useful briefings',rated.length?useful+'/'+rated.length:'none yet','Briefings you rated as helping',pct(useful,rated.length))}
+  </div>
+  <div class="card"><h3>Copy your results</h3><p class="hint">For your notes or the investor page.</p><button class="sm" id="copyres">Copy results</button></div>`;
+}
+function wire(){
+  for(const b of document.querySelectorAll('[data-brief]'))b.onclick=()=>makeBrief(b.dataset.brief,b.dataset.date);
+  for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{S.log.briefs=[...S.log.briefs.filter(x=>x.key!==b.dataset.k),{key:b.dataset.k,useful:b.dataset.rate==='1',day:today()}].slice(-200);saveMeta();render()};
+  for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{openProj=b.dataset.open;render()};
+  for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>{openProj=null;render()};
+  for(const b of document.querySelectorAll('[data-del]'))b.onclick=()=>{if(b.dataset.sure){del(b.dataset.del)}else{b.dataset.sure=1;b.textContent='Sure?'}};
+  for(const b of document.querySelectorAll('[data-done]'))b.onclick=async()=>{const it=S.items[b.dataset.done];if(!it)return;await put(b.dataset.done,{...it,done:!it.done});render()};
+  for(const s of document.querySelectorAll('[data-move]'))s.onchange=async()=>{const it=S.items[s.dataset.move];if(!it||!s.value)return;await put(s.dataset.move,{...it,project:s.value,guessRight:false});render()};
+  for(const b of document.querySelectorAll('[data-rename]'))b.onclick=()=>{
+    const p=S.projects.find(x=>x.id===b.dataset.rename);if(!p)return;
+    b.outerHTML=`<input id="rn" value="${esc(p.name)}" class="grow"><button class="sm pri" id="rnok">Save name</button>`;
+    $('#rnok').onclick=()=>{const n=$('#rn').value.trim();if(n){S.projects=S.projects.map(x=>x.id===p.id?{...x,name:n.slice(0,40)}:x);saveMeta()}render()}};
+  const c=$('#copyres');if(c)c.onclick=()=>{const txt=[...document.querySelectorAll('.stat')].map(s=>s.querySelector('b').textContent+': '+s.querySelector('.big').textContent).join('\n');navigator.clipboard.writeText('LUME trial, '+today()+'\n'+txt).then(()=>c.textContent='Copied',()=>c.textContent='Copy failed')};
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{view=b.dataset.v;openProj=null;render()};
+boot();
+}
+</script>
+</body>
+</html>
